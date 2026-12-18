@@ -1,0 +1,25 @@
+name=DuinoBee EFM8
+version=0.2.0
+bee.python=python3
+bee.python.windows=python
+bee.tools={runtime.platform.path}/tools
+compiler.path={bee.tools}/
+compiler.c.cmd=build.py
+compiler.cpp.cmd=build.py
+bee.build="{bee.python}" "{bee.tools}/build.py"
+bee.flags=-DF_CPU={build.f_cpu} -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} -D__EFM8BB21__ {build.extra_flags} {includes}
+build.extra_flags=
+recipe.preproc.macros="{bee.python}" "{bee.tools}/build.py" preprocess "{source_file}" "{preprocessed_file_path}" {bee.flags}
+recipe.preproc.includes="{bee.python}" "{bee.tools}/build.py" preprocess "{source_file}" "{preprocessed_file_path}" {bee.flags}
+recipe.c.o.pattern={bee.build} compile "{source_file}" "{object_file}" {bee.flags}
+recipe.cpp.o.pattern={bee.build} compile "{source_file}" "{object_file}" {bee.flags}
+recipe.S.o.pattern={bee.build} unsupported "{source_file}"
+recipe.ar.pattern={bee.build} archive "{archive_file_path}" "{object_file}"
+recipe.c.combine.pattern={bee.build} link "{build.path}/{build.project_name}.ihx" "{archive_file_path}" {object_files}
+recipe.objcopy.hex.pattern={bee.build} hex "{build.path}/{build.project_name}.ihx" "{build.path}/{build.project_name}.hex"
+recipe.size.pattern={bee.build} size "{build.path}/{build.project_name}.hex"
+recipe.size.regex=^Flash: ([0-9]+).*
+recipe.output.tmp_file={build.project_name}.hex
+recipe.output.save_file={build.project_name}.{build.variant}.hex
+tools.bee.upload.pattern="{bee.python}" "{bee.tools}/upload.py" "{serial.port}" "{build.path}/{build.project_name}.hex" "{upload.derivative}"
+tools.bee.upload.pattern.windows="{bee.python}" "{bee.tools}/upload.py" "{serial.port}" "{build.path}/{build.project_name}.hex" "{upload.derivative}"

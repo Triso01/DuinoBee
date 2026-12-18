@@ -1,0 +1,16 @@
+menu.package=Package
+bb21.name=DuinoBee EFM8BB21F16
+bb21.build.board=DUINOBEE_BB21
+bb21.build.mcu=efm8bb21
+bb21.build.core=duinobee
+bb21.build.f_cpu=24500000L
+bb21.upload.tool=bee
+bb21.upload.tool.default=bee
+bb21.upload.protocol=uart
+bb21.upload.maximum_size=15872
+bb21.menu.package.qfn20=QFN20
+bb21.menu.package.qfn20.build.variant=qfn20
+bb21.menu.package.qfn20.upload.derivative=3203
+bb21.menu.package.qsop24=QSOP24
+bb21.menu.package.qsop24.build.variant=qsop24
+bb21.menu.package.qsop24.upload.derivative=3202
