@@ -1,4 +1,4 @@
-// P1.0 (A8) zwischen GND und VDD. TX an P0.4, RX an P0.5.
+// Keep P1.0 (A8) between GND and VDD. TX on P0.4, RX on P0.5.
 void setup() {
   Serial.begin(115200);
   Serial.println("DuinoBee / ADC");

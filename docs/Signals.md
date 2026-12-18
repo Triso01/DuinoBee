@@ -1,111 +1,69 @@
-# PWM, Tacho und DShot
+# Signal API
 
-Die Funktionen gehören zum Core. Im Sketch genügt die normale Arduino-Umgebung. Alle Pins in den Aufrufen sind Beispiele. Die Funktionen treffen keine Entscheidung über Drehzahl, Gaswert, Startfreigabe oder das Verhalten bei Signalausfall.
+Choose pins in your sketch. Each signal needs its own pin. Check the return value of each `Begin` call for conflicts.
 
-## Pinwahl
-
-| Gehäuse | Frei wählbare Signalpins |
+| Package | Available pins |
 | --- | --- |
-| QFN20 | `P0_0` bis `P0_7`, `P1_0` bis `P1_6` |
-| QSOP24 | Zusätzlich `P1_7` und `P2_0` bis `P2_3` |
+| QFN20 | `P0_0`–`P0_7`, `P1_0`–`P1_6` |
+| QSOP24 | All of the above plus `P1_7` and `P2_0`–`P2_3` |
 
-Jedes Signal braucht einen eigenen Pin. Bidirektionales DShot nutzt denselben Pin für Befehl und Antwort. C2D bleibt für den Bootloader frei. UART0 belegt bei aktivem `Serial` oder `DSHOT_KISS` die festen Pins P0.4 und P0.5. Die Begin-Funktionen geben bei einem erkannten Konflikt `false` zurück. Solange eine Funktion einen Pin belegt, diesen nicht zusätzlich mit `pinMode`, `digitalWrite` oder direkten Registerzugriffen umkonfigurieren.
+C2D is reserved. UART0 uses P0.4 and P0.5 when active.
 
-## PWM lesen
+## PWM
 
-| Aufruf | Bedeutung |
+Three hardware channels share one clock. Using one input leaves two outputs.
+
+| Call | Effect |
 | --- | --- |
-| `pwmBegin(P1_3)` | Einen PWM-Eingang einrichten. Ein weiterer erfolgreicher Aufruf ersetzt den bisherigen Eingang. |
-| `pwmRead()` | Neue Messung, HIGH-Anteil in Prozent von 0 bis 100. |
-| `pwmReadPermille()` | Neue Messung, HIGH-Anteil von 0 bis 1000. |
-| `pwmReadHz()` | Gemessene Frequenz der letzten Messung in Hz. Vor der ersten Messung und bei fehlender Periode 0. |
-| `pwmEnd()` | Eingang freigeben. |
+| `pwmBegin(pin)` | Select the input for fast PWM around 25 kHz. |
+| `pwmRead()` / `pwmReadPermille()` | Measure HIGH duty from 0–100 or 0–1000. |
+| `pwmReadHz()` | Return the last measured frequency. Zero means no valid period. |
+| `analogWrite(pin, duty)` | Set a push-pull output from 0–255. |
+| `pwmWrite(pin, duty)` | Same output, returns false if unavailable. |
+| `pwmSetFrequency(hz)` | Set all outputs to the nearest supported frequency and return it in Hz. Default is 23,926 Hz. |
+| `pwmEnd()` / `pwmDetach(pin)` | Release the input or an output. |
 
-Der PCA-Zähler erfasst zwei steigende Flanken und eine fallende Flanke. Der Eingang ist für schnelle PWM um 25 kHz ausgelegt. Bei konstant LOW oder HIGH liefert die Messung 0 oder 100 Prozent und 0 Hz. Der Core kann ein abgezogenes Kabel aufgrund des internen Pull-ups als HIGH sehen. 100 Prozent allein belegen daher kein gültiges Eingangssignal. Sehr kurze Pulse, Störungen und ausgelassene Flanken können die Messung verfälschen.
+A disconnected input can read 100% due to the weak pull-up. Check `pwmReadHz()` when you need to detect edges.
 
-Der Aufruf wartet auf die Flanken. Pro Flanke liegt das Zeitlimit bei ungefähr 163 µs mit der Standardfrequenz. Bei niedrigerer PCA-Taktrate verlängert sich die Wartezeit um den Vorteiler 4 oder 12. Für normale 25-kHz-Signale ergeben sich in der Regel deutlich kürzere Messzeiten.
+## Tachometer output
 
-## PWM ausgeben
-
-| Aufruf | Bedeutung |
+| Call | Effect |
 | --- | --- |
-| `analogWrite(P0_2, 128)` | Arduino-Schreibweise. Werte werden auf 0 bis 255 begrenzt. |
-| `pwmWrite(P0_2, 128)` | Gleiche Ausgabe mit Rückmeldung. `false` bedeutet, dass Pin oder Kanal nicht verfügbar ist. |
-| `pwmSetFrequency(25000)` | Wählt die nächste verfügbare Frequenz für alle Ausgänge und gibt die tatsächliche nominale Frequenz in Hz zurück. |
-| `pwmDetach(P0_2)` | Ausgang abschalten und Pin als Eingang freigeben. |
+| `tachoBegin(pin, 2)` | Set up open-drain output with two pulses per revolution. |
+| `tachoWrite(1500)` | Generate 50 Hz in the background at 1,500 RPM and two pulses per revolution. |
+| `tachoStop()` / `tachoEnd()` | Stop pulses or release the pin. |
 
-Drei PCA-Kanäle stehen gemeinsam zur Verfügung. Mit einem Eingang bleiben zwei Ausgänge. Die Ausgänge arbeiten als Push-Pull. 0 bedeutet konstant LOW und 255 konstant HIGH. Zwischenwerte entsprechen Wert / 256. Die Frequenzoptionen betragen nominal 997, 1994, 2991, 3988, 5981, 11963, 23926 und 47852 Hz. Die Voreinstellung ist 23926 Hz. Eine neue Kanalbelegung oder Frequenz startet die PCA neu und kann laufende Pulse verkürzen. Eine reine Änderung des Tastgrads benötigt keine Neuzuweisung.
+Use a compatible pull-up voltage. Never connect 12 V directly to a GPIO. The maximum output is 1 kHz. Invalid requests return false and leave the previous rate active.
 
-## Tacho erzeugen
+## DShot controller
 
-| Aufruf | Bedeutung |
+`dshotBegin(pin, DSHOT300, DSHOT_BIDIR)` selects one channel. Speeds are `DSHOT150`, `DSHOT300` and `DSHOT600`.
+
+| Mode | Feedback |
 | --- | --- |
-| `tachoBegin(P1_1, 2)` | Pin und Impulse pro Umdrehung wählen. 2 ist ein üblicher Wert. |
-| `tachoWrite(1500)` | Eine Drehzahl in U/min vorgeben. Timer 3 erzeugt das Rechtecksignal im Hintergrund. |
-| `tachoStop()` | Pulsfolge anhalten und Leitung loslassen. Entspricht `tachoWrite(0)`. |
-| `tachoEnd()` | Stoppen und Pin freigeben. |
+| `DSHOT_NORMAL` | Transmit only |
+| `DSHOT_BIDIR` | Same-wire eRPM and optional [extended telemetry](https://github.com/bird-sanctuary/extended-dshot-telemetry) |
+| `DSHOT_KISS` | Separate 115200 baud telemetry on P0.5. Uses UART0 exclusively. |
 
-Der Ausgang ist Open Drain. Für die HIGH-Phase wird die Leitung freigegeben. Ein externer Pull-up muss elektrisch zum Pin passen. Bei unbekannter oder höherer Spannung eine geeignete Pegelanpassung vorsehen. Keine 12-V-Versorgung direkt mit einem GPIO verbinden.
-
-Die Ausgangsfrequenz ist Drehzahl × Impulse je Umdrehung / 60. Bei 1500 U/min und zwei Impulsen ergeben sich 50 Hz. Erlaubt sind 1 bis 255 Impulse je Umdrehung und maximal 1000 Hz. Ein ungültiger Auftrag liefert `false` und lässt die bisherige Ausgabe bestehen. Die Begrenzung berücksichtigt die Zeit, in der DShot Interrupts sperrt.
-
-## DShot senden
-
-| Aufruf | Bedeutung |
+| Call | Effect |
 | --- | --- |
-| `dshotBegin(P1_0, DSHOT300, DSHOT_BIDIR)` | Einen Kanal einrichten. Wählbar sind `DSHOT150`, `DSHOT300`, `DSHOT600`. Der Aufruf sendet noch keinen Frame. |
-| `dshotWrite(0)` oder `dshotStop()` | Einen Stopp-Frame senden. |
-| `dshotWrite(wert)` | Ein einzelner Gas-Frame mit einem Wert von 48 bis 2047. 1 bis 47 werden hier abgelehnt. |
-| `dshotCommand(n)` | Einen einzelnen Befehl von 0 bis 47 mit gesetztem Telemetriebit senden. |
-| `dshotSend(wert, bitGesetzt)` | Direkter Zugriff auf die 11 Nutzbits und das Telemetriebit. Zulässig sind 0 bis 2047 einschließlich der Sonderbefehle. |
-| `dshotEnd()` | Pin und gegebenenfalls UART freigeben. Sendet keinen Stopp-Frame. |
+| `dshotWrite(value)` | Send one throttle frame (48–2047) or stop (0). |
+| `dshotCommand(n)` | Send one command (0–47) with the telemetry bit set. |
+| `dshotSend(value, request)` | Set the 11-bit value and telemetry bit directly. |
+| `dshotStop()` | Send one stop frame. |
+| `dshotEnd()` | Release the channel without sending a stop frame. |
 
-**Ein Aufruf sendet genau einen Frame.** Die zeitliche Folge der Frames, Wiederholungen, Freigaben und Ausfallbehandlung legt der Sketch fest. Manche ESCs verlangen mehrere Stopp-Frames vor dem Start und mehrere identische Befehle in Folge. Die Anforderungen hängen von der jeweiligen ESC-Firmware ab. Für erste Tests die mechanische Last entfernen und den Antrieb gegen unerwartetes Anlaufen sichern.
+Your sketch controls frame timing, arming and command repetition. A failed telemetry read can still mean the ESC received the command. Test with the mechanical load removed. DShot briefly blocks interrupts, which can delay tachometer edges by roughly 310 µs at DShot150.
 
-### Übertragungsarten
+### Telemetry
 
-- `DSHOT_NORMAL` sendet das normale Signal. Ein erfolgreicher Aufruf besagt, dass der Core den Frame ausgegeben hat. Es gibt keine Empfangsbestätigung.
-- `DSHOT_BIDIR` verwendet invertierte Pegel und die komplementierte Prüfsumme. Die Leitung wechselt für die Rückmeldung auf Eingang. Der Core erfasst die Antwort mit vier Abtastungen je Bit und wertet GCR, Prüfsumme, eRPM und EDT aus. Der ESC muss dieses Verfahren bei der gewählten Geschwindigkeit unterstützen. Die Leitung braucht einen geeigneten HIGH-Ruhepegel. Ein ausschließlich in Senderichtung arbeitender Pegelwandler blockiert die Antwort.
-- `DSHOT_KISS` sendet normales DShot und empfängt die separate 10-Byte-Telemetrie des ESC an RX0 mit 115200 Baud. `dshotWrite` setzt dafür das Anforderungsbit. `dshotSend(wert, false)` sendet ohne Anforderung. UART0 ist währenddessen exklusiv belegt. Bei fehlender Antwort endet der Empfang nach wenigen Millisekunden. In diesem Modus müssen Interrupts aktiviert sein.
-
-Mit erwarteter Antwort bedeutet `false` auch, dass ein Frame gesendet wurde, aber die Telemetrie fehlte oder ungültig war. Der ESC kann den Befehl dennoch ausgeführt haben. Der Core wiederholt ihn nicht automatisch. `dshotError()` liefert `DSHOT_OK`, `DSHOT_NOT_READY`, `DSHOT_RANGE`, `DSHOT_TIMEOUT`, `DSHOT_BAD_GCR`, `DSHOT_BAD_CRC` oder `DSHOT_BAD_PERIOD`.
-
-### Telemetrie auslesen
-
-Die letzte gültige Messung eines Feldes bleibt erhalten, wenn ein anderer Messwert oder ein Fehler eintrifft. Vor der ersten gültigen Messung sind die Felder null. Mit `dshotTelemetryType()` prüfen, welches Feld der letzte Sendeaufruf tatsächlich erneuert hat. Der Rückgabewert 0 bedeutet keine neue Messung.
-
-| Aufruf | Rückgabe |
+| Calls | Result |
 | --- | --- |
-| `dshotERPM()` | Elektrische U/min. Die Stillstandskennung 0xFFF ergibt 0. |
-| `dshotRPM(14)` | Mechanische U/min für einen Motor mit 14 Magnetpolen. Die Polzahl muss gerade und mindestens 2 sein. |
-| `dshotRpmAge()` | Alter der letzten gültigen Drehzahl in ms. Vor dem ersten Empfang 0xFFFFFFFF. |
-| `dshotTemperatureC()` | Temperatur in °C |
-| `dshotVoltageMv()` | Spannung in mV |
-| `dshotCurrentMa()` | Strom in mA |
-| `dshotConsumptionMah()` | Verbrauch in mAh aus KISS-Telemetrie |
-| `dshotStress()`, `dshotStatus()` | EDT-Rohbytes für Belastung und Status |
-| `dshotRaw()` | Letzte gültige 12-Bit-Nutzlast der bidirektionalen Antwort, 0 bei KISS |
+| `dshotError()`, `dshotTelemetryType()` | Last error and updated field. Type 0 means no new data. |
+| `dshotERPM()`, `dshotRPM(14)` | Electrical RPM or mechanical RPM for a 14-pole motor. |
+| `dshotRpmAge()` | Milliseconds since valid RPM, or `0xFFFFFFFF` before the first reading. |
+| `dshotTemperatureC()`, `dshotVoltageMv()`, `dshotCurrentMa()` | °C, mV and mA |
+| `dshotConsumptionMah()` | KISS consumption in mAh |
+| `dshotStress()`, `dshotStatus()`, `dshotRaw()` | EDT stress, status and raw bidirectional payload |
 
-Die Typen heißen `DSHOT_RPM`, `DSHOT_TEMPERATURE`, `DSHOT_VOLTAGE`, `DSHOT_CURRENT`, `DSHOT_DEBUG1`, `DSHOT_DEBUG2`, `DSHOT_STRESS`, `DSHOT_STATUS` und `DSHOT_KISS_FRAME`. Ein KISS-Frame aktualisiert Temperatur, Spannung, Strom, Verbrauch und eRPM gemeinsam. Die Debug-Nutzdaten sind im unteren Byte von `dshotRaw()` enthalten.
-
-EDT ist eine optionale Erweiterung des ESC. Die Konstanten `DSHOT_EDT_ENABLE` und `DSHOT_EDT_DISABLE` bezeichnen die Befehle 13 und 14. Zur Aktivierung sieht die EDT-Spezifikation mindestens sechs aufeinanderfolgende Aktivierungsbefehle vor. Der Core schaltet EDT nicht selbsttätig ein. Die verfügbaren Messwerte bestimmt der ESC.
-
-## Zeitverhalten und Teststand
-
-Die DShot-Übertragung läuft synchron. Während Senden und Abtasten sind Interrupts gesperrt. Die Tacho-Flanken können sich dadurch verschieben. Bei DShot150 mit Rückantwort sind bis zu ungefähr 310 µs Sperrzeit einzuplanen. KISS wartet mit eingeschalteten Interrupts auf die UART-Antwort. Die DShot-Funktionen aus dem normalen Sketch aufrufen. Das 24,5-MHz-Taktprofil und deaktiviertes Flash-Prefetch sind für die berechneten Zeiten erforderlich.
-
-| Modus | Takte je Bit | Aktive Takte für 0 / 1 | Nominale Datenrate |
-| --- | ---: | ---: | ---: |
-| DShot150 | 163 | 61 / 122 | 150,3 kbit/s |
-| DShot300 | 82 | 31 / 61 | 298,8 kbit/s |
-| DShot600 | 41 | 15 / 31 | 597,6 kbit/s |
-
-Die Tests prüfen den kompilierten Maschinencode anhand des CIP-51-Taktmodells sowie den Decoder mit synthetischen Antworten. Die realen Flanken, Pull-ups, ESC-Kompatibilität, Tacho-Abweichung und das Zusammenspiel der Signale auf Hardware sind noch nicht verifiziert.
-
-### Referenzen
-
-- [Silicon Labs EFM8BB2 Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efm8bb2-rm.pdf) für CIP-51-Befehlszeiten, Crossbar, PCA und Timer
-- [Betaflight DShot](https://betaflight.com/docs/wiki/guides/current/Dshot) für das Frameformat und die bidirektionale Übertragung
-- [Extended DShot Telemetry](https://github.com/bird-sanctuary/extended-dshot-telemetry) für die Messwerttypen
-- [Betaflight ESC sensor](https://github.com/betaflight/betaflight/blob/master/src/main/sensors/esc_sensor.c) für das KISS-Telemetrieformat
-- [Noctua PWM specifications](https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf) für das übliche PWM- und Tachosignal bei PC-Lüftern
+Getters retain the last valid value. See [Signals.h](../hardware/duinobee/efm8/cores/duinobee/Signals.h) for error and telemetry constants.

@@ -1,4 +1,4 @@
-// Externe LED mit Vorwiderstand an P1.4 gegen GND.
+// Connect an LED and series resistor from P1.4 to GND.
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
 }
