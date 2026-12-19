@@ -1,6 +1,6 @@
 # Signal API
 
-Choose pins in your sketch. Each signal needs its own pin. Check the return value of each `Begin` call for conflicts.
+Give each signal its own [pin](../README.md#pinout). Check the return value of `pwmBegin()`, `tachoBegin()` and `dshotBegin()` to catch pin conflicts.
 
 | Package | Available pins |
 | --- | --- |
@@ -11,7 +11,7 @@ C2D is reserved. UART0 uses P0.4 and P0.5 when active.
 
 ## PWM
 
-Three hardware channels share one clock. Using one input leaves two outputs.
+Call `pwmBegin(P0_0)` once in `setup()`, then use `pwmRead()` in `loop()` to get the duty cycle in percent. The input takes one of the three hardware channels, leaving two for output. All three share a clock.
 
 | Call | Effect |
 | --- | --- |
@@ -27,10 +27,12 @@ A disconnected input can read 100% due to the weak pull-up. Check `pwmReadHz()` 
 
 ## Tachometer output
 
+The second argument to `tachoBegin()` is **pulses per revolution**. At 1,500 RPM the shaft turns 25 times a second. Two pulses per turn give you a 50 Hz signal.
+
 | Call | Effect |
 | --- | --- |
 | `tachoBegin(pin, 2)` | Set up open-drain output with two pulses per revolution. |
-| `tachoWrite(1500)` | Generate 50 Hz in the background at 1,500 RPM and two pulses per revolution. |
+| `tachoWrite(1500)` | Set the speed in RPM. The timer keeps the pulses going between calls. |
 | `tachoStop()` / `tachoEnd()` | Stop pulses or release the pin. |
 
 Use a compatible pull-up voltage. Never connect 12 V directly to a GPIO. The maximum output is 1 kHz. Invalid requests return false and leave the previous rate active.
@@ -56,6 +58,8 @@ Use a compatible pull-up voltage. Never connect 12 V directly to a GPIO. The max
 Your sketch controls frame timing, arming and command repetition. A failed telemetry read can still mean the ESC received the command. Test with the mechanical load removed. DShot briefly blocks interrupts, which can delay tachometer edges by roughly 310 µs at DShot150.
 
 ### Telemetry
+
+Pass the number of **magnetic poles** to `dshotRPM()`. A motor with two pole pairs has four poles, so `dshotRPM(4)` returns half the electrical RPM. This setting is independent of the tachometer pulse count.
 
 | Calls | Result |
 | --- | --- |

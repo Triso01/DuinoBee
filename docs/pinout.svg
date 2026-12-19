@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title">
+<title id="title">EFM8BB21F16 pinout, top view. Gold dots mark pin 1.</title>
+<rect width="1000" height="510" rx="18" fill="#141c28"/>
+<path d="M518 30V480" stroke="#374356"/>
+<g font-family="Consolas,monospace" font-size="17" text-anchor="middle" fill="#e1ecf5">
+<rect x="120" y="123" width="280" height="280" rx="10" stroke="#52617a" fill="#243044"/>
+<text x="260" y="40" fill="#ffcb53" font-size="24">QFN20</text>
+<text x="260" y="256" fill="#ffffff" font-size="21">EFM8BB21</text>
+<text x="260" y="281" fill="#acbed5" font-size="15">TOP VIEW</text>
+<text x="260" y="315" fill="#acbed5" font-size="15">Center pad: GND</text>
+<circle cx="160" cy="155" r="5" fill="#ffcb53"/>
+<rect x="110" y="142" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="144" y="156" fill="#e1ecf5" font-size="14">1</text>
+<text x="77" y="157" fill="#e1ecf5" font-size="17">P0_1</text>
+<rect x="110" y="198" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="144" y="212" fill="#e1ecf5" font-size="14">2</text>
+<text x="77" y="213" fill="#e1ecf5" font-size="17">P0_0</text>
+<rect x="110" y="254" width="20" height="18" rx="3" fill="#adbed0"/>
+<text x="144" y="268" fill="#adbed0" font-size="14">3</text>
+<text x="77" y="269" fill="#adbed0" font-size="17">GND</text>
+<rect x="110" y="310" width="20" height="18" rx="3" fill="#ff938a"/>
+<text x="144" y="324" fill="#ff938a" font-size="14">4</text>
+<text x="77" y="325" fill="#ff938a" font-size="17">VDD</text>
+<rect x="110" y="366" width="20" height="18" rx="3" fill="#ffcb53"/>
+<text x="144" y="380" fill="#ffcb53" font-size="14">5</text>
+<text x="77" y="381" fill="#ffcb53" font-size="17">C2CK</text>
+<rect x="138" y="394" width="20" height="18" rx="3" fill="#ffcb53"/>
+<text x="148" y="384" fill="#ffcb53" font-size="14">6</text>
+<text x="148" y="439" fill="#ffcb53" font-size="17">C2D</text>
+<rect x="194" y="394" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="204" y="384" fill="#e1ecf5" font-size="14">7</text>
+<text x="204" y="439" fill="#e1ecf5" font-size="17">P1_6</text>
+<rect x="250" y="394" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="260" y="384" fill="#e1ecf5" font-size="14">8</text>
+<text x="260" y="439" fill="#e1ecf5" font-size="17">P1_5</text>
+<rect x="306" y="394" width="20" height="18" rx="3" fill="#85ebbc"/>
+<text x="316" y="384" fill="#85ebbc" font-size="14">9</text>
+<text x="316" y="439" fill="#85ebbc" font-size="17">P1_4</text>
+<rect x="362" y="394" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="372" y="384" fill="#e1ecf5" font-size="14">10</text>
+<text x="372" y="439" fill="#e1ecf5" font-size="17">P1_3</text>
+<rect x="390" y="366" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="376" y="380" fill="#e1ecf5" font-size="14">11</text>
+<text x="443" y="381" fill="#e1ecf5" font-size="17">P1_2</text>
+<rect x="390" y="310" width="20" height="18" rx="3" fill="#adbed0"/>
+<text x="376" y="324" fill="#adbed0" font-size="14">12</text>
+<text x="443" y="325" fill="#adbed0" font-size="17">GND</text>
+<rect x="390" y="254" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="376" y="268" fill="#e1ecf5" font-size="14">13</text>
+<text x="443" y="269" fill="#e1ecf5" font-size="17">P1_1</text>
+<rect x="390" y="198" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="376" y="212" fill="#e1ecf5" font-size="14">14</text>
+<text x="443" y="213" fill="#e1ecf5" font-size="17">P1_0</text>
+<rect x="390" y="142" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="376" y="156" fill="#e1ecf5" font-size="14">15</text>
+<text x="443" y="157" fill="#e1ecf5" font-size="17">P0_7</text>
+<rect x="362" y="114" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="372" y="152" fill="#e1ecf5" font-size="14">16</text>
+<text x="372" y="99" fill="#e1ecf5" font-size="17">P0_6</text>
+<rect x="306" y="114" width="20" height="18" rx="3" fill="#73dbff"/>
+<text x="316" y="152" fill="#73dbff" font-size="14">17</text>
+<text x="316" y="99" fill="#73dbff" font-size="17">P0_5</text>
+<rect x="250" y="114" width="20" height="18" rx="3" fill="#73dbff"/>
+<text x="260" y="152" fill="#73dbff" font-size="14">18</text>
+<text x="260" y="99" fill="#73dbff" font-size="17">P0_4</text>
+<rect x="194" y="114" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="204" y="152" fill="#e1ecf5" font-size="14">19</text>
+<text x="204" y="99" fill="#e1ecf5" font-size="17">P0_3</text>
+<rect x="138" y="114" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="148" y="152" fill="#e1ecf5" font-size="14">20</text>
+<text x="148" y="99" fill="#e1ecf5" font-size="17">P0_2</text>
+<text x="260" y="488" fill="#73dbff" font-size="16">P0_4  TX     P0_5  RX</text>
+<rect x="687" y="71" width="146" height="384" rx="10" stroke="#52617a" fill="#243044"/>
+<text x="760" y="40" fill="#ffcb53" font-size="24">QSOP24</text>
+<text x="760" y="256" fill="#ffffff" font-size="21">EFM8BB21</text>
+<text x="760" y="281" fill="#acbed5" font-size="15">TOP VIEW</text>
+<circle cx="727" cy="103" r="5" fill="#ffcb53"/>
+<rect x="677" y="78" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="92" fill="#e1ecf5" font-size="14">1</text>
+<text x="644" y="93" fill="#e1ecf5" font-size="17">P0_3</text>
+<rect x="677" y="110" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="124" fill="#e1ecf5" font-size="14">2</text>
+<text x="644" y="125" fill="#e1ecf5" font-size="17">P0_2</text>
+<rect x="677" y="142" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="156" fill="#e1ecf5" font-size="14">3</text>
+<text x="644" y="157" fill="#e1ecf5" font-size="17">P0_1</text>
+<rect x="677" y="174" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="188" fill="#e1ecf5" font-size="14">4</text>
+<text x="644" y="189" fill="#e1ecf5" font-size="17">P0_0</text>
+<rect x="677" y="206" width="20" height="18" rx="3" fill="#adbed0"/>
+<text x="711" y="220" fill="#adbed0" font-size="14">5</text>
+<text x="644" y="221" fill="#adbed0" font-size="17">GND</text>
+<rect x="677" y="238" width="20" height="18" rx="3" fill="#ff938a"/>
+<text x="711" y="252" fill="#ff938a" font-size="14">6</text>
+<text x="644" y="253" fill="#ff938a" font-size="17">VDD</text>
+<rect x="677" y="270" width="20" height="18" rx="3" fill="#ffcb53"/>
+<text x="711" y="284" fill="#ffcb53" font-size="14">7</text>
+<text x="644" y="285" fill="#ffcb53" font-size="17">C2CK</text>
+<rect x="677" y="302" width="20" height="18" rx="3" fill="#ffcb53"/>
+<text x="711" y="316" fill="#ffcb53" font-size="14">8</text>
+<text x="644" y="317" fill="#ffcb53" font-size="17">C2D</text>
+<rect x="677" y="334" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="348" fill="#e1ecf5" font-size="14">9</text>
+<text x="644" y="349" fill="#e1ecf5" font-size="17">P2_3</text>
+<rect x="677" y="366" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="380" fill="#e1ecf5" font-size="14">10</text>
+<text x="644" y="381" fill="#e1ecf5" font-size="17">P2_2</text>
+<rect x="677" y="398" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="412" fill="#e1ecf5" font-size="14">11</text>
+<text x="644" y="413" fill="#e1ecf5" font-size="17">P2_1</text>
+<rect x="677" y="430" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="711" y="444" fill="#e1ecf5" font-size="14">12</text>
+<text x="644" y="445" fill="#e1ecf5" font-size="17">P2_0</text>
+<rect x="823" y="430" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="444" fill="#e1ecf5" font-size="14">13</text>
+<text x="876" y="445" fill="#e1ecf5" font-size="17">P1_7</text>
+<rect x="823" y="398" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="412" fill="#e1ecf5" font-size="14">14</text>
+<text x="876" y="413" fill="#e1ecf5" font-size="17">P1_6</text>
+<rect x="823" y="366" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="380" fill="#e1ecf5" font-size="14">15</text>
+<text x="876" y="381" fill="#e1ecf5" font-size="17">P1_5</text>
+<rect x="823" y="334" width="20" height="18" rx="3" fill="#85ebbc"/>
+<text x="809" y="348" fill="#85ebbc" font-size="14">16</text>
+<text x="876" y="349" fill="#85ebbc" font-size="17">P1_4</text>
+<rect x="823" y="302" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="316" fill="#e1ecf5" font-size="14">17</text>
+<text x="876" y="317" fill="#e1ecf5" font-size="17">P1_3</text>
+<rect x="823" y="270" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="284" fill="#e1ecf5" font-size="14">18</text>
+<text x="876" y="285" fill="#e1ecf5" font-size="17">P1_2</text>
+<rect x="823" y="238" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="252" fill="#e1ecf5" font-size="14">19</text>
+<text x="876" y="253" fill="#e1ecf5" font-size="17">P1_1</text>
+<rect x="823" y="206" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="220" fill="#e1ecf5" font-size="14">20</text>
+<text x="876" y="221" fill="#e1ecf5" font-size="17">P1_0</text>
+<rect x="823" y="174" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="188" fill="#e1ecf5" font-size="14">21</text>
+<text x="876" y="189" fill="#e1ecf5" font-size="17">P0_7</text>
+<rect x="823" y="142" width="20" height="18" rx="3" fill="#e1ecf5"/>
+<text x="809" y="156" fill="#e1ecf5" font-size="14">22</text>
+<text x="876" y="157" fill="#e1ecf5" font-size="17">P0_6</text>
+<rect x="823" y="110" width="20" height="18" rx="3" fill="#73dbff"/>
+<text x="809" y="124" fill="#73dbff" font-size="14">23</text>
+<text x="876" y="125" fill="#73dbff" font-size="17">P0_5</text>
+<rect x="823" y="78" width="20" height="18" rx="3" fill="#73dbff"/>
+<text x="809" y="92" fill="#73dbff" font-size="14">24</text>
+<text x="876" y="93" fill="#73dbff" font-size="17">P0_4</text>
+<text x="760" y="488" fill="#85ebbc" font-size="16">P1_4  LED_BUILTIN</text>
+</g>
+</svg>

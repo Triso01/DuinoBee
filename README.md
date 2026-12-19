@@ -1,28 +1,50 @@
 # DuinoBee
 
-Arduino core for the **Silicon Labs EFM8BB21F16** (QFN20 and QSOP24). Write C-compatible Arduino sketches with GPIO, 10-bit ADC, timers, UART, [PWM, tachometer output and DShot telemetry](docs/Signals.md).
+An Arduino core for the **Silicon Labs EFM8BB21F16** in QFN20 and QSOP24.
 
-**Experimental.** Builds and protocol tests pass. Hardware validation is pending. The SDCC compiler supports C only, so C++ libraries and Arduino `String` are unavailable.
+Write `setup()` and `loop()` in the Arduino IDE and use the pin names from your schematic. If your LED is on P1.4, here's the whole sketch.
+
+```cpp
+void setup() {
+  pinMode(P1_4, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(P1_4, HIGH);
+  delay(500);
+  digitalWrite(P1_4, LOW);
+  delay(500);
+}
+```
+
+DuinoBee uses SDCC, so sketches need to be valid C. You can use `Serial.println("Hello")`, but Arduino `String` and C++ libraries won't compile.
+
+**Experimental** · Builds and [protocol tests](tests/) pass. Hardware testing is still pending.
+
+[Install](#install-on-windows) · [Pinout](#pinout) · [Flashing](#flashing) · [PWM, tach and DShot](docs/Signals.md) · [Core API](hardware/duinobee/efm8/cores/duinobee/Arduino.h)
 
 ## Install on Windows
 
-[Download the ZIP](https://github.com/Triso01/DuinoBee/archive/refs/heads/main.zip), extract it and run these commands from the project folder with Python 3.12 or newer.
+[Download the ZIP](https://github.com/Triso01/DuinoBee/archive/refs/heads/main.zip) and unzip it. Open PowerShell in the folder containing `install.py` and run this with Python 3.12 or newer.
 
 ```powershell
 python install.py --sketchbook "$env:USERPROFILE\Documents\Arduino"
-python -m pip install pyserial  # UART uploads only
 ```
 
-The installer downloads SDCC into the core folder. Use `--system-sdcc` to use an existing installation. To upgrade, move the old `hardware/duinobee/efm8` folder outside your sketchbook first.
+If you keep your sketchbook elsewhere, change the path to match. The installer downloads SDCC unless you pass `--system-sdcc`. For an upgrade, move the old `hardware/duinobee/efm8` folder out of your sketchbook first.
 
-Restart the Arduino IDE, select **DuinoBee EFM8BB21F16** and choose your **Package**. Open **File → Examples → DuinoBee → BeeBlink** and click **Verify**. The example uses an external LED with a series resistor on P1.4.
+1. Restart the Arduino IDE and select **DuinoBee EFM8BB21F16**.
+2. Under **Tools → Package**, choose the package on your board.
+3. Open **File → Examples → DuinoBee → BeeBlink** and click **Verify**.
 
-## Pins and sketches
+## Pinout
 
-Use the port name in your sketch. For example, `P1_4`, `12` and `LED_BUILTIN` all select P1.4. The physical pin number depends on the package.
+![EFM8BB21F16 top views for QFN20 and QSOP24. Gold dots mark pin 1.](docs/pinout.svg)
+
+`LED_BUILTIN` is an alias for `P1_4`. BeeBlink expects an external LED with a series resistor from that pin to ground. That's pin **9** on QFN20 and **16** on QSOP24.
 
 <details>
-<summary>Full pinout · QFN20 and QSOP24</summary>
+<summary>Pin numbers, ADC aliases and programming pins</summary>
 
 | Sketch pin | GPIO # | ADC alias | QFN20 pin | QSOP24 pin | Function |
 | --- | ---: | --- | ---: | ---: | --- |
@@ -47,7 +69,7 @@ Use the port name in your sketch. For example, `P1_4`, `12` and `LED_BUILTIN` al
 | `P2_2` | 18 | A18 | — | 10 |  |
 | `P2_3` | 19 | A19 | — | 9 |  |
 | VDD | — | — | 4 | 6 | Supply |
-| GND | — | — | 3, 12 | 5 | Ground |
+| GND | — | — | 3, 12, center pad | 5 | Ground |
 | RSTb | — | — | 5 | 7 | C2CK |
 | `PIN_C2D` | 15 / 20 | — | 6 (P2.0) | 8 (P3.0) | Bootloader entry |
 
@@ -55,32 +77,16 @@ Keep C2D free for programming. GPIO 15 is C2D on QFN20 and P1.7 on QSOP24. See [
 
 </details>
 
-```cpp
-void setup() {
-  pinMode(P1_4, OUTPUT);
-}
+## Flashing
 
-void loop() {
-  digitalWrite(P1_4, HIGH);
-  delay(500);
-  digitalWrite(P1_4, LOW);
-  delay(500);
-}
-```
+### With a C2 programmer
 
-Use `Serial.println("Hello")` for text and `Serial.printNumber(analogRead(A8))` for numbers.
+Choose **Sketch → Export Compiled Binary** (Ctrl+Alt+S). Open the sketch folder (Ctrl+K) and look in `build/duinobee.efm8.bb21/`. Load **`YourSketch.ino.hex`** into your C2 programmer. A full chip erase can remove the factory bootloader.
 
-## Upload over UART
+### Over UART
 
-1. Connect a voltage-compatible USB UART adapter. Connect TX to P0.5, RX to P0.4 and GND to GND.
-2. Hold C2D low, pulse RSTb low and release RSTb. Wait at least 50 µs before releasing C2D.
+You'll need the [factory bootloader](https://www.silabs.com/documents/public/application-notes/an945-efm8-factory-bootloader-user-guide.pdf) and pySerial (`python -m pip install pyserial`). DuinoBee leaves the last 512 bytes of flash for the bootloader.
+
+1. Connect a voltage-compatible USB UART adapter. TX goes to P0.5, RX to P0.4 and GND to GND.
+2. Hold C2D low and pulse RSTb low. Wait at least 50 µs after RSTb goes high before releasing C2D.
 3. Close the serial monitor, select the port and click **Upload**.
-
-| Package | C2D | RSTb |
-| --- | --- | --- |
-| QFN20 | Pin 6 | Pin 5 |
-| QSOP24 | Pin 8 | Pin 7 |
-
-Uploading replaces the application and requires the [factory bootloader](https://www.silabs.com/documents/public/application-notes/an945-efm8-factory-bootloader-user-guide.pdf). The core reserves the last 512 bytes of flash.
-
-[Signal API](docs/Signals.md) · [Core header](hardware/duinobee/efm8/cores/duinobee/Arduino.h) · [Pinout](#pins-and-sketches) · [Tests](tests/)
